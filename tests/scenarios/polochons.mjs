@@ -7,7 +7,7 @@ const errs = [], W = ms => new Promise(r => setTimeout(r, ms));
 const ok = (m, c) => console.log((c ? 'OK   ' : 'FAIL ') + m);
 const C = 'PPPPPPPPPPPPPPPPPPPPPPPPPPPP';
 await fetch('http://localhost:8123/__fakedb', { method: 'POST', body: JSON.stringify({ couples: { [C]: { meta: { couple: { a: 'Yanis', b: 'Sarah', style: 'partage' }, avatars: { a: { self: true }, b: { self: true } } } } } }) });
-const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, ...(process.env.PF_VIDEO ? { recordVideo: { dir: 'video', size: { width: 390, height: 844 } } } : {}) });
 await ctx.route('https://www.gstatic.com/firebasejs/**', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: fakeDb }));
 await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
 await ctx.addInitScript(c => { try { localStorage.setItem('entre-nous:couple', c); localStorage.setItem('entre-nous:me', 'a'); localStorage.setItem('entre-nous:sfx', '0'); } catch (e) {} }, C);
@@ -22,4 +22,4 @@ for (const [ms, name] of [[2300, '1'], [1300, '2'], [700, '3'], [450, '4'], [300
 ok('effets vus : ' + JSON.stringify(seen), ['pf-fly', 'pf-feather', 'pf-pow', 'pf-ring', 'pf-rain', 'pf-onhead'].every(c => seen[c]));
 await W(4000);
 ok('la scène se termine et nettoie ses effets', await A.evaluate(() => !Buddies.busy && !document.querySelector('.pf-feather, .pf-rain, .pf-fly')));
-console.log('errors', JSON.stringify(errs)); await b.close();
+console.log('errors', JSON.stringify(errs)); await ctx.close(); await b.close();
