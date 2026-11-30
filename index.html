@@ -4323,7 +4323,10 @@ function arcadeView() {
     <div class="stack" style="text-align:center;justify-items:center;padding-top:24px"><p class="end-big">${esc(fr(big))}</p><p>${esc(fr(txt))}</p></div>
     <div class="actions"><button class="btn wide c" style="${col}" data-a="arc-replay">Rejouer</button><button class="btn line wide" data-a="arc-menu">Autres mini-jeux</button></div>`;
   const countHtml = `<p class="count" style="${col}" aria-live="assertive">${A.count > 0 ? A.count : fr("Dites-le !")}</p>`;
-  if (A.phase === "rules") return head + rulesHtml(G.rules) + `<button class="btn wide c" style="${col}" data-a="arc-begin">C'est parti</button>`;
+  // Le choix « à distance » se retrouve aussi ici : en haut de la liste, il passe facilement inaperçu.
+  const far = Store.backend === "shared" ? `<button class="btn line wide" data-a="arc-remote">À distance, chacun sur son téléphone</button>`
+    : Shared.available() ? `<p class="small muted" style="text-align:center">${esc(fr("Pour jouer à distance, chacun sur son téléphone, créez d'abord votre espace commun dans les Réglages."))}</p>` : "";
+  if (A.phase === "rules") return head + rulesHtml(G.rules) + `<button class="btn wide c" style="${col}" data-a="arc-begin">Sur ce téléphone, c'est parti</button>` + far;
 
   if (A.game === "vf" || A.game === "pm" || A.game === "jp") return qzLocal(A, head, endScr, countHtml);
   if (A.game === "tp" || A.game === "flags") {
@@ -11047,6 +11050,7 @@ const ACT = {
   },
   "arc-where"(d) { S.arcRemote = d.v === "1"; },
   "arc-begin"() { S.arc.phase = S.arc.start; },
+  "arc-remote"() { const g = S.arc && S.arc.game; if (!g || Store.backend !== "shared") return; S.arcRemote = true; S.arc = null; startLiveArcade(g); },
   "arc-menu"() { S.arc = null; },
   "arc-replay"() { startArc(S.arc.game); },
   "arc-count"(d) { arcCount(d.v); },

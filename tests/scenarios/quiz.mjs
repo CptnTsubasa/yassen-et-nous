@@ -80,4 +80,11 @@ await B.screenshot({ path: 'quiz-8-jp-distance.png' });
 ok('à distance, juste prix : les essais des deux et le vrai prix', await A.evaluate(() => /remporte cet objet/.test(document.querySelector('.layer').textContent) && document.querySelectorAll('.jp-duel').length === 2));
 await click(B, '[data-a="lv-qz-next"]'); await W(900);
 ok('à distance, juste prix : 6 points (2 essais) contre 5 (3 essais)', await A.evaluate(() => Live.state.pa === 6 && Live.state.pb === 5 && Live.state.i === 1));
+// Le choix « à distance » est aussi sur l'écran des règles de chaque mini-jeu
+await A.evaluate(() => { S.arc = null; S.arcRemote = false; S.layer = { type: 'arcade' }; render(true); }); await W(300);
+await click(A, '[data-a="arc-start"][data-g="jp"]');
+ok('règles du juste prix : bouton « À distance »', !!(await A.$('[data-a="arc-remote"]')));
+await A.screenshot({ path: 'quiz-9-regles.png' });
+await click(A, '[data-a="arc-remote"]'); await W(900);
+ok('« À distance » lance le juste prix sur les deux téléphones', await A.evaluate(() => S.layer && S.layer.type === 'live' && Live.state.game === 'jp' && Live.state.i === 0) && await B.evaluate(() => Live.state && Live.state.game === 'jp' && Live.state.i === 0));
 console.log('errors', JSON.stringify(errs)); await b.close();
