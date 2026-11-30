@@ -69,8 +69,15 @@ ok('à distance : point pour Yanis, et un double « suivant » ne saute pas de q
 await A.evaluate(() => { startLiveArcade('jp'); }); await W(800);
 for (const P of [A, B]) { const r = await P.$('[data-a="lv-rules-ok"]'); if (r) await click(P, '[data-a="lv-rules-ok"]'); }
 const jp = await A.evaluate(() => JP[Live.state.deck[0]][2]);
-await A.fill('#jp-lv', String(jp * 1.02)); await click(A, '[data-a="lv-jp"]'); await B.fill('#jp-lv', String(jp * 3)); await click(B, '[data-a="lv-jp"]'); await W(900);
-ok('à distance, juste prix : les deux prix et le vrai', /est plus près/.test(await B.textContent('.layer')));
+const jpTry = async (P, v) => { await P.fill('#jp-lv', String(v)); await click(P, '[data-a="lv-jp"]'); await W(500); };
+await jpTry(A, jp / 3);
+ok('à distance, juste prix : Yassen dit « plus » sur le téléphone qui a proposé', /↑/.test(await A.textContent('.layer')) && /plus/i.test(await A.textContent('.ct-yj')));
+ok('à distance, juste prix : l\'autre voit la flèche, pas le prix', await B.evaluate(() => /1 essai ↑/.test(document.querySelector('.layer').textContent) && !document.querySelector('.jp-tries')));
+await jpTry(A, jp * 1.05);
+ok('à distance, juste prix : trouvé en 2 essais, en attente de l\'autre', /Trouvé en 2 essais/.test(await A.textContent('.layer')) && !(await A.$('[data-a="lv-jp"]')));
+await jpTry(B, jp * 3); await jpTry(B, jp * 2); await jpTry(B, jp * 1.03); await W(500);
+await B.screenshot({ path: 'quiz-8-jp-distance.png' });
+ok('à distance, juste prix : les essais des deux et le vrai prix', await A.evaluate(() => /remporte cet objet/.test(document.querySelector('.layer').textContent) && document.querySelectorAll('.jp-duel').length === 2));
 await click(B, '[data-a="lv-qz-next"]'); await W(900);
-ok('à distance, juste prix : 2 points pour le plus près (et dans le mille)', await A.evaluate(() => Live.state.pa === 2 && Live.state.pb === 0));
+ok('à distance, juste prix : 6 points (2 essais) contre 5 (3 essais)', await A.evaluate(() => Live.state.pa === 6 && Live.state.pb === 5 && Live.state.i === 1));
 console.log('errors', JSON.stringify(errs)); await b.close();

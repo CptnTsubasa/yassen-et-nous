@@ -255,6 +255,8 @@ details summary { cursor: pointer; font-weight: 600; color: var(--muted); paddin
 .duel { display: grid; gap: 10px; }
 .duel .side { background: var(--c); color: var(--on-c); border-radius: 22px; padding: 24px 18px; font-size: clamp(1.2rem, 5vw, 1.45rem); font-weight: 650; line-height: 1.3; text-align: center; text-wrap: balance; }
 .duel .ou { text-align: center; font-family: var(--f-hand); font-size: 1.7rem; color: var(--muted); line-height: 1; }
+.jp-duel { display: grid; gap: 8px; padding: 12px 14px; }
+.jp-duel p { margin: 0; }
 .flag-q { background: var(--surface); border-radius: 22px; padding: 28px 20px; box-shadow: var(--shadow); font-size: clamp(1.25rem, 5vw, 1.5rem); font-weight: 650; line-height: 1.3; text-align: center; text-wrap: balance; }
 .flag-pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
 .flag-pair div { border-radius: 18px; padding: 16px 10px; text-align: center; font-family: var(--f-display); font-size: 1.2rem; }
@@ -4166,6 +4168,15 @@ const QZ_YJ = {
 const qzSay = (k, n) => QZ_YJ[k][Math.abs(n) % QZ_YJ[k].length];
 const qzPrice = t => { const v = parseFloat(String(t || "").replace(/\s/g, "").replace(",", ".").replace(/[^0-9.]/g, "")); return Number.isFinite(v) && v > 0 ? v : 0; };
 const qzClose = (g, v) => Math.abs(g - v) / v <= 0.1;
+// Juste prix à distance : les essais de chacun·e sont gardés en texte (« 12.5;30;25 ») ; les indices se recalculent.
+const jpTries = (txt, v) => String(txt || "").split(";").map(qzPrice).filter(Boolean).slice(0, 7).map(x => ({ v: x, r: qzClose(x, v) ? "ok" : x < v ? "plus" : "moins" }));
+const jpFound = t => t.some(x => x.r === "ok");
+const jpDone = t => jpFound(t) || t.length >= 7;
+const jpPts = t => jpFound(t) ? 8 - t.length : 0;
+const jpArrow = r => r === "ok" ? "✓" : r === "plus" ? "↑" : "↓";
+const jpChips = t => t.length ? `<div class="jp-tries">${t.map(x => `<span class="${x.r}">${esc(qzEur(x.v))} ${jpArrow(x.r)}</span>`).join("")}</div>` : "";
+const JP_DUEL = { plus: ["C'est plus !", "Plus ! Encore un effort.", "C'est plus, voyons !"], moins: ["C'est moins !", "Moins ! Tu t'emballes.", "C'est moins, voyons !"], ok: ["Dans le mille !"] };
+const jpSay = (r, n) => JP_DUEL[r][n % JP_DUEL[r].length];
 
 /* Sur ce téléphone */
 function qzLocal(A, head, endScr, countHtml) {
@@ -4208,14 +4219,23 @@ function qzLive(L, me, head, endScr) {
   const score = `<p class="small muted" style="text-align:center">${esc(nm("a"))} ${sa} – ${sb} ${esc(nm("b"))} · ${Math.min(L.i + 1, total)} sur ${total}</p>`;
   if (L.ended) return endScr(`${sa} – ${sb}`, sa === sb ? "Égalité parfaite, même à distance !" : `Victoire de ${nm(sa > sb ? "a" : "b")} !`);
   if (L.game === "jp") {
-    const it = JP[deck[L.i]] || ["", "", 1, ""];
+    // Duel : chacun·e cherche le même prix sur son téléphone, Yassen répond « plus » ou « moins » à chacun·e.
+    const it = JP[deck[L.i]] || ["", "", 1, ""], mine = jpTries(ans[me], it[2]), theirs = jpTries(ans[o], it[2]);
     const card = `<div class="jp-card"><span class="jp-emoji" aria-hidden="true">${it[0]}</span><b>${esc(it[1])}</b><span class="small">Prix moyen en France, environ</span></div>`;
-    if (ans[me] == null) return head + card + `<div class="field"><label for="jp-lv">Ton prix, en secret (en euros)</label><input id="jp-lv" data-d inputmode="decimal" autocomplete="off" value="${dv("jp-lv", "")}" placeholder="Par exemple : 12,50"></div><button class="btn wide c" style="${col}" data-a="lv-jp">Envoyer mon prix</button>` + score;
-    if (ans[o] == null) return head + card + liveSent + liveWaiting(o, false) + score;
-    const g = { a: qzPrice(ans.a), b: qzPrice(ans.b) }, d = k => Math.abs(g[k] - it[2]), win = d("a") === d("b") ? "" : d("a") < d("b") ? "a" : "b";
-    return head + card + `<div class="reveal" style="${col}">${["a", "b"].map(k => `<div class="rv"><b>${esc(nm(k))}</b><p class="pick">${esc(qzEur(g[k]))}${qzClose(g[k], it[2]) ? " 🎯" : ""}</p></div>`).join("")}</div>
-      <p class="jp-price">${esc(qzEur(it[2]))}</p><p class="small muted" style="text-align:center">${esc(it[3])}</p>
-      <p class="verdict" style="${col}">${win ? `${esc(nm(win))} est plus près !` : "Exactement aussi près l'un·e que l'autre !"}</p>` + score
+    const arrows = t => t.map(x => jpArrow(x.r)).join(" ");
+    const progress = `<p class="small muted" style="text-align:center">${esc(nm(o))} : ${theirs.length ? `${theirs.length} essai${theirs.length > 1 ? "s" : ""} ${arrows(theirs)}${jpFound(theirs) ? " · trouvé !" : jpDone(theirs) ? " · plus d'essais" : ""}` : "pas encore d'essai"}</p>`;
+    const res = t => jpFound(t) ? `Trouvé en ${t.length} essai${t.length > 1 ? "s" : ""} !` : "Plus d'essais…";
+    if (!jpDone(mine)) {
+      const last = mine[mine.length - 1], left = 7 - mine.length;
+      return head + card + jpChips(mine) + yj(last ? jpSay(last.r, mine.length) : "Cherchez chacun de votre côté : je dis « plus » ou « moins » à chacun. Sept essais maximum, et moins il en faut, plus on marque !")
+        + `<div class="field"><label for="jp-lv">Ton prix (en euros)</label><input id="jp-lv" data-d inputmode="decimal" autocomplete="off" value="${dv("jp-lv", "")}" placeholder="Par exemple : 12,50"></div>
+        <button class="btn wide c" style="${col}" data-a="lv-jp" data-i="${L.i}">Proposer ce prix</button><p class="small muted" style="text-align:center">${left} essai${left > 1 ? "s" : ""} restant${left > 1 ? "s" : ""} · à moins de 10 %, c'est gagné</p>` + progress + score;
+    }
+    if (!jpDone(theirs)) return head + card + jpChips(mine) + `<p class="verdict" style="${col}">${res(mine)}</p>` + progress + liveWaiting(o, false) + score;
+    const pts = { a: jpPts(jpTries(ans.a, it[2])), b: jpPts(jpTries(ans.b, it[2])) }, win = pts.a === pts.b ? "" : pts.a > pts.b ? "a" : "b";
+    return head + card + `<p class="jp-price">${esc(qzEur(it[2]))}</p><p class="small muted" style="text-align:center">${esc(it[3])}</p>`
+      + ["a", "b"].map(k => { const t = jpTries(ans[k], it[2]); return `<div class="panel jp-duel"><p><b>${esc(nm(k))}</b> · ${esc(res(t))} <b>+${pts[k]} pt${pts[k] > 1 ? "s" : ""}</b></p>${jpChips(t)}</div>`; }).join("")
+      + `<p class="verdict" style="${col}">${win ? `${esc(nm(win))} remporte cet objet !` : pts.a ? "Égalité, même nombre d'essais !" : "Yassen garde le secret pour vous deux…"}</p>` + score
       + `<button class="btn wide" data-a="lv-qz-next">${L.i + 1 >= total ? "Voir le score" : "Objet suivant"}</button>`;
   }
   const Q = qzQuestion(L.game, deck[L.i], (L.th || [])[L.i]);
@@ -5830,7 +5850,7 @@ function liveCardsView(L, me, head) {
 const ARC_REMOTE_RULES = {
   vf: ["Une affirmation s'affiche sur vos deux téléphones.", "Chacun·e répond « vrai » ou « faux » de son côté.", "Les deux réponses apparaissent, avec la vraie réponse et son explication.", "Dix affirmations : un point par bonne réponse."],
   pm: ["Un chiffre est caché : plus ou moins que la valeur proposée ?", "Chacun·e répond de son côté.", "Le vrai chiffre apparaît, avec vos deux réponses.", "Dix questions : un point par bonne réponse."],
-  jp: ["Un objet ou une activité s'affiche. Chacun·e écrit son prix, en secret.", "Les deux prix apparaissent avec le prix moyen en France.", "Le plus près gagne un point, et à moins de 10 % on en gagne un de plus.", "Huit objets par partie. Les prix sont des repères moyens."],
+  jp: ["Un objet ou une activité s'affiche sur vos deux téléphones, avec son prix moyen en France caché.", "Chacun·e propose des prix de son côté : Yassen répond « c'est plus ! » ou « c'est moins ! ». Tu vois les flèches de l'autre, jamais ses prix.", "À moins de 10 % du prix, c'est trouvé. Sept essais maximum : trouvé en 1 essai, 7 points ; en 7 essais, 1 point.", "Six objets par partie. Les prix sont des repères moyens : ils varient selon les magasins et les villes."],
   tp: ["Deux options s'affichent sur vos deux téléphones.", "Chacun choisit la sienne de son côté, sans voir le choix de l'autre.", "Les deux choix apparaissent en même temps. Pas le même ? Défendez le vôtre, en appel, en vocal ou par message.", "Dix dilemmes par partie. Pas de points."],
   flags: ["Une petite manie s'affiche. Elle parle toujours de « quelqu'un », jamais de l'un de vous deux.", "Chacun vote « green » ou « red » de son côté.", "Les deux verdicts apparaissent en même temps. Pas d'accord ? Défendez le vôtre.", "Dix manies par partie. Pas de points."],
   onde: ["Une échelle s'affiche entre deux extrêmes, par exemple « Froid » et « Chaud ».", "Le guide de la manche voit seul où se cache la cible, et écrit un seul indice : un objet, un film ou une situation qui se placerait à cet endroit.", "L'autre reçoit l'indice, déplace l'aiguille et valide.", "Points : 4 en plein dans le mille, 3 tout près, 2 pas loin. Six manches, les rôles alternent, le score est commun."],
@@ -5842,7 +5862,7 @@ function startLiveArcade(game) {
   else if (game === "flags") s.deck = shuffle(FLAGS.map((_, i) => i)).slice(0, 10);
   else if (game === "onde") { s.deck = shuffle(SPECTRA.map((_, i) => i)).slice(0, 6); s.target = 5 + Math.floor(Math.random() * 91); }
   else if (game === "vf" || game === "pm") { s.deck = qzDeck(game); if (game === "pm") s.th = s.deck.map(n => qzTh(pmItem(n)[1])); s.pa = 0; s.pb = 0; }
-  else if (game === "jp") { s.deck = shuffle(JP.map((_, i) => i)).slice(0, 8); s.pa = 0; s.pb = 0; }
+  else if (game === "jp") { s.deck = shuffle(JP.map((_, i) => i)).slice(0, 6); s.pa = 0; s.pb = 0; }
   else { s.game = "synchro"; s.prompt = pickOne(SYNC); s.round = 1; }
   Live.start(s);
 }
@@ -11003,19 +11023,22 @@ const ACT = {
     else Sfx.play("boop");
   },
   "jp-next"() { const A = S.arc; if (!A) return; A.i++; A.tries = []; A.phase = A.i >= A.deck.length ? "end" : "guess"; },
-  "lv-jp"() {
-    const me = whoAmI(), v = qzPrice(S.drafts["jp-lv"]); if (!me) return;
+  "lv-jp"(d) {
+    const L = Live.state, me = whoAmI(), v = qzPrice(S.drafts["jp-lv"]); if (!L || L.ended || !me || +d.i !== L.i) return;
     if (!v) { toast("Écris un prix en euros, par exemple 12,50."); return; }
-    clearDrafts("jp-lv"); Live.answer("ans", me, String(v)); Sfx.play("pop");
+    const it = JP[(L.deck || [])[L.i]], ans = L.ans || {}, t = it ? jpTries(ans[me], it[2]) : [];
+    if (!it || jpDone(t)) return;
+    clearDrafts("jp-lv"); Live.answer("ans", me, [...t.map(x => x.v), v].join(";"));
+    Sfx.play(qzClose(v, it[2]) ? "fanfare" : "boop");
   },
   "lv-qz-next"(d) {
     const L = Live.state; if (!L || L.ended || +d.i !== L.i) return;
     const ans = L.ans || {}, deck = L.deck || [];
     let pa = +L.pa || 0, pb = +L.pb || 0;
     if (L.game === "jp") {
-      const v = (JP[deck[L.i]] || [])[2], g = { a: qzPrice(ans.a), b: qzPrice(ans.b) }, da = Math.abs(g.a - v), db = Math.abs(g.b - v);
-      if (da < db) pa++; else if (db < da) pb++;
-      if (qzClose(g.a, v)) pa++; if (qzClose(g.b, v)) pb++;
+      const v = (JP[deck[L.i]] || [])[2], ta = jpTries(ans.a, v), tb = jpTries(ans.b, v);
+      if (!v || !jpDone(ta) || !jpDone(tb)) return;
+      pa += jpPts(ta); pb += jpPts(tb);
     } else {
       const Q = qzQuestion(L.game, deck[L.i], (L.th || [])[L.i]);
       if (+ans.a === Q.good) pa++; if (+ans.b === Q.good) pb++;
