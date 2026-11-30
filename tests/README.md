@@ -57,6 +57,7 @@ Un `FAIL`, une erreur de page (`errors [...]`) ou un plantage font échouer le s
 | `ob2` | Page de bienvenue et « Retrouver notre espace » |
 | `anim2` | Animations (onglets, fenêtres, cœurs qui s'envolent) |
 | `scheme` | Bouton clair / sombre |
+| `polochons` | Émote « Bataille de polochons » : lancers, impacts, collision finale, pluie de plumes |
 | `sync` | Scènes des chibis identiques sur les deux téléphones |
 | `perf` | Démarrage depuis la copie du téléphone, et détection d'une nouvelle version |
 | `tap`, `snd` | Sons et retours au toucher |
