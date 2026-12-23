@@ -838,7 +838,7 @@ body { background: var(--bg); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"])[data-ys-theme="hiver"] #ground { --gbase: #3E4B5C; } :root:not([data-theme="light"])[data-ys-theme="plage"] #ground { --gbase: #5A4C30; } :root:not([data-theme="light"])[data-ys-theme="etoiles"] #ground { --gbase: #3A3470; } }
 .wrap { padding-block: 20px 215px; }
 :root[data-theme="dark"][data-ys-theme="hiver"] #ground { --gbase: #3E4B5C; } :root[data-theme="dark"][data-ys-theme="plage"] #ground { --gbase: #5A4C30; } :root[data-theme="dark"][data-ys-theme="etoiles"] #ground { --gbase: #3A3470; }
-:root[data-theme="dark"][data-season="noel"] #ground { --gbase: #3E4B5C; }
+:root[data-theme="dark"][data-season="hiver"] #ground { --gbase: #3E4B5C; }
 :root[data-theme="dark"][data-ys-theme="hiver"] .cozy-fx span { background: #FFFFFF; opacity: .55; }
 /* Le ciel du fond suit l'heure (un thème acheté passe devant). */
 #cozy i:nth-child(1) { background: var(--s1, var(--m6)); } #cozy i:nth-child(2) { background: var(--s2, var(--m4)); } #cozy i:nth-child(3) { background: var(--s3, var(--m1)); } #cozy i:nth-child(4) { background: var(--s4, var(--m2)); }
@@ -1128,8 +1128,8 @@ body { background: var(--bg); }
 #ground .season-deco { position: absolute; left: 50%; transform: translateX(-50%); width: min(560px, 100%); height: 40px; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
 #ground .season-deco span { position: absolute; bottom: 0; transform: translateX(-50%); line-height: 0; }
 #ground .season-deco svg { display: block; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .12)); }
-:root[data-season="noel"] #ground { --gbase: #E4ECF4; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"])[data-season="noel"] #ground { --gbase: #3E4B5C; } }
+:root[data-season="hiver"] #ground { --gbase: #E4ECF4; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"])[data-season="hiver"] #ground { --gbase: #3E4B5C; } }
 .cozy-fx[class*="sz-"] span { position: absolute; display: block; animation-timing-function: linear; animation-iteration-count: infinite; }
 .cozy-fx.sz-snow span { width: 6px; height: 6px; border-radius: 50%; background: #B9CDE6; opacity: .8; animation-name: snow; }
 .cozy-fx.sz-bats span { width: 18px; height: 9px; opacity: .45; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 18'%3E%3Cpath d='M18 6c-2-3-5-4-9-3 3 1 4 3 3 5-3-2-7-2-10 0 4 0 6 3 6 6 2-2 5-3 8-1 1-2 1-3 2-3s1 1 2 3c3-2 6-1 8 1 0-3 2-6 6-6-3-2-7-2-10 0-1-2 0-4 3-5-4-1-7 0-9 3z' fill='%234A3D6A'/%3E%3C/svg%3E") center / contain no-repeat; animation-name: batfly; }
@@ -8277,7 +8277,7 @@ function escGen(run) {
   if (escGen.k === key) return escGen.v;
   const r = escRng(run.seed), pd = run.pd || {};
   const colors = escShuffle(ESC_COLORS.map(c => c[0]), r).slice(0, 3);
-  const labels = escShuffle(["Noël", cStr(pd.lab, 22) || "Vacances", "Bébé Yassen", "Lettres"], r);
+  const labels = escShuffle(["Hiver", cStr(pd.lab, 22) || "Vacances", "Bébé Yassen", "Lettres"], r);
   const cart = escCartons(r, labels);
   const [mm, dd] = (pd.date || "").split("-").map(Number);
   const date = mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31 ? { m: mm, d: dd, real: true } : { m: 1 + Math.floor(r() * 12), d: 1 + Math.floor(r() * 28), real: false };
@@ -10575,7 +10575,8 @@ function sigCheck() {
    répliques et petit mot d'accueil. Un thème acheté reste prioritaire pour le fond. */
 const SEASONS = {
   halloween: { greet: "Joyeux Halloween !", fx: "bats", hat: "sorcier", lines: ["Bouh ! …Je t'ai fait peur ? Non ? Dommage.", "Des bonbons ou un câlin ? Les deux, je prends les deux.", "Yassen Jr. s'est déguisé en citrouille. Enfin, il a essayé."] },
-  noel: { greet: "Joyeuses fêtes !", fx: "snow", hat: "bonnet", lines: ["Il neige ! On boit un chocolat chaud ?", "Mon cadeau préféré, c'est toi. Mais je veux quand même des cadeaux.", "On décore le sapin ensemble ?"] },
+  // L'hiver, sans Noël : vous ne le fêtez pas. Neige, bonnet, plaid et chocolat chaud.
+  hiver: { greet: "Bel hiver à vous deux", fx: "snow", hat: "bonnet", lines: ["Il neige ! On boit un chocolat chaud ?", "Il fait froid… Viens sous le plaid avec moi.", "Bataille de boules de neige ? Je te préviens, je vise bien.", "Mes mains sont gelées. Tu me les réchauffes ?"] },
   nouvelan: { greet: "Bonne année !", fx: "confetti", hat: "fete", lines: ["Bonne année, mon cœur !", "Résolution de l'année : encore plus de câlins.", "Une nouvelle année, et toujours toi."] },
   valentin: { greet: "Joyeuse Saint-Valentin !", fx: "hearts", hat: "", lines: ["Tu veux être ma Valentine ? Mon Valentin ? Mon tout ?", "Je t'aime. Voilà. C'est la Saint-Valentin, j'ai le droit.", "Dîner aux chandelles ce soir ?"] },
   printemps: { greet: "Le printemps est là", fx: "petals", hat: "", lines: ["Ça sent les fleurs !", "On va pique-niquer au soleil ?", "Le printemps me met de bonne humeur. Enfin, encore plus."] },
@@ -10584,9 +10585,10 @@ const SEASONS = {
 function seasonNow() {
   const d = new Date(), md = (d.getMonth() + 1) * 100 + d.getDate();
   if (md >= 1024 && md <= 1031) return "halloween";
-  if (md >= 1201 && md <= 1226) return "noel";
+  if (md >= 1201 && md <= 1226) return "hiver";
   if (md >= 1227 || md <= 102) return "nouvelan";
   if (md >= 208 && md <= 215) return "valentin";
+  if (md <= 207) return "hiver";
   if (md >= 321 && md <= 430) return "printemps";
   if (md >= 621 && md <= 831) return "ete";
   return "";
@@ -10612,12 +10614,13 @@ function seasonChip() {
 // Les petites décorations posées sur la prairie.
 const DECO = {
   pumpkin: '<svg viewBox="0 0 30 26" width="26"><path d="M15 6q1-5 4-5" stroke="#5B7A3A" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="9" cy="16" rx="7" ry="9" fill="#E8803A"/><ellipse cx="21" cy="16" rx="7" ry="9" fill="#E8803A"/><ellipse cx="15" cy="16" rx="7" ry="9.5" fill="#F29A4A"/><path d="M11 14l2 2-2 1zM19 14l-2 2 2 1zM11 20q4 3 8 0" stroke="#7A3A12" stroke-width="1.4" fill="#7A3A12"/></svg>',
-  sapin: '<svg viewBox="0 0 26 36" width="22"><path d="M13 2l9 12h-5l7 10h-6l6 8H2l6-8H2l7-10H4z" fill="#3F7D5C"/><rect x="11" y="32" width="4" height="4" fill="#8A5530"/><path d="M13 0l1.2 2.6 2.8.2-2.2 1.8.8 2.8L13 5.8l-2.6 1.6.8-2.8L9 2.8l2.8-.2z" fill="#F2C84B"/><circle cx="9" cy="20" r="1.4" fill="#E0457A"/><circle cx="17" cy="26" r="1.4" fill="#F2C84B"/><circle cx="15" cy="15" r="1.2" fill="#9FB4F0"/></svg>',
+  sapin: '<svg viewBox="0 0 26 36" width="22"><path d="M13 2l9 12h-5l7 10h-6l6 8H2l6-8H2l7-10H4z" fill="#3F7D5C"/><rect x="11" y="32" width="4" height="4" fill="#8A5530"/><path d="M13 2l4 5.3q-2 1-4 0t-4 0zM9.3 14h7.4l2.3 3.2q-3 1.2-6 0t-6 0zM8 24h10l2.4 3.4q-3.7 1.4-7.4 0t-7.4 0z" fill="#FFFFFF" opacity=".92"/></svg>',
+  bonhomme: '<svg viewBox="0 0 26 34" width="26"><circle cx="13" cy="24" r="9" fill="#FFFFFF" stroke="#D5DDE8" stroke-width="1"/><circle cx="13" cy="11" r="6.5" fill="#FFFFFF" stroke="#D5DDE8" stroke-width="1"/><circle cx="11" cy="10" r=".9" fill="#3A3340"/><circle cx="15" cy="10" r=".9" fill="#3A3340"/><path d="M13 11.5l4 1-4 .8z" fill="#E8803A"/><path d="M7 16.5q6 2.4 12 0l-.6 2.2q-5.4 1.8-10.8 0z" fill="#C9576B"/><circle cx="13" cy="22" r=".9" fill="#3A3340"/><circle cx="13" cy="26" r=".9" fill="#3A3340"/></svg>',
   coeur: '<svg viewBox="0 0 20 26" width="16"><path d="M10 26V12" stroke="#5E9C7A" stroke-width="1.6"/><path d="M10 13L4 7a3.5 3.5 0 0 1 6-3.5A3.5 3.5 0 0 1 16 7z" fill="#F28A9A"/></svg>',
   tulipe: '<svg viewBox="0 0 16 28" width="13"><path d="M8 28V12" stroke="#5E9C7A" stroke-width="1.6"/><path d="M8 20q-5-1-6-5 5 0 6 4z" fill="#6DBE9B"/><path d="M3 6q0 7 5 7t5-7l-2.5 2L8 4 5.5 8z" fill="#F7A8C4"/></svg>',
   tournesol: '<svg viewBox="0 0 24 34" width="18"><path d="M12 34V14" stroke="#5E9C7A" stroke-width="1.8"/><g fill="#F2C84B">' + [0, 45, 90, 135, 180, 225, 270, 315].map(a => `<ellipse cx="12" cy="4" rx="2.2" ry="4" transform="rotate(${a} 12 10)"/>`).join("") + '</g><circle cx="12" cy="10" r="3.6" fill="#8A5530"/></svg>'
 };
-const SEASON_DECO = { halloween: [["pumpkin", 14], ["pumpkin", 58], ["pumpkin", 86]], noel: [["sapin", 9], ["sapin", 90], ["sapin", 50]], valentin: [["coeur", 18], ["coeur", 34], ["coeur", 66], ["coeur", 82]], printemps: [["tulipe", 12], ["tulipe", 30], ["tulipe", 70], ["tulipe", 88]], ete: [["tournesol", 10], ["tournesol", 88]] };
+const SEASON_DECO = { halloween: [["pumpkin", 14], ["pumpkin", 58], ["pumpkin", 86]], hiver: [["sapin", 9], ["bonhomme", 27], ["sapin", 90]], valentin: [["coeur", 18], ["coeur", 34], ["coeur", 66], ["coeur", 82]], printemps: [["tulipe", 12], ["tulipe", 30], ["tulipe", 70], ["tulipe", 88]], ete: [["tournesol", 10], ["tournesol", 88]] };
 function seasonDecoHtml(s) { return (SEASON_DECO[s] || []).map(([d, x]) => `<span style="left:${x}%">${DECO[d]}</span>`).join(""); }
 
 /* ───────────────────────── Rendu ───────────────────────── */
