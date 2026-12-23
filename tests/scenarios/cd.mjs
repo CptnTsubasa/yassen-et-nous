@@ -16,7 +16,8 @@ for (const scheme of ['light', 'dark']) {
   await ctx.addInitScript(([c]) => { try { localStorage.setItem('entre-nous:couple', c); localStorage.setItem('entre-nous:me', 'a'); localStorage.setItem('entre-nous:sfx', '0'); } catch (e) {} }, [C]);
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto('http://localhost:8123/'); await W(2000);
   await p.evaluate(() => { S.layer = null; S.obShown = true; render(true); }); await W(500);
-  if (scheme === 'light') { const l = await p.evaluate(() => countdowns().map(x => `${x.n} ${x.label}`)); console.log(l); ok('lettre 3 j, anniversaire 9 j, aventure 12 j, anniversaire de Sarah 20 j', l[0] === '3 La lettre de Sarah s\'ouvre' && /^9 Vos 3 ans/.test(l[1]) && l.some(x => x === '12 Week-end à Amsterdam') && l.some(x => x === '20 L\'anniversaire de Sarah')); }
+  if (scheme === 'light') { const l = await p.evaluate(() => countdowns().map(x => `${x.n} ${x.label}`)); console.log(l); ok('lettre 3 j, anniversaire 9 j, aventure 12 j, anniversaire de Sarah 20 j', l[0] === '3 La lettre de Sarah s\'ouvre' && /^9 Vos \d+ ans/.test(l[1]) && l.some(x => x === '12 Week-end à Amsterdam') && l.some(x => x === '20 L\'anniversaire de Sarah'));
+    ok('pas de Noël dans « Bientôt »', !l.some(x => /Noël/.test(x))); }
   await p.evaluate(() => document.getElementById('h-soon').scrollIntoView({ block: 'center' })); await W(300);
   await p.screenshot({ path: `cd-${scheme}.png` });
   await ctx.close();

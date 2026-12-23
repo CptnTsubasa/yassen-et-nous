@@ -9258,7 +9258,8 @@ function countdowns() {
   ["a", "b"].forEach(k => { const v = c["bd" + k]; if (/^\d{4}-\d{2}-\d{2}$/.test(v || "")) add(days(next(v.slice(5))), `L'anniversaire de ${nm(k)}`, "cake", 6); });
   Store.cols.aventures.filter(a => a.statut === "planifiee" && /^\d{4}-\d{2}-\d{2}$/.test(a.date || "")).forEach(a => add(daysUntil(a.date), cleanTxt(a.title, 40), "map", 3));
   Store.cols.lettres.filter(l => daysUntil(l.openOn) > 0).forEach(l => add(daysUntil(l.openOn), `La lettre de ${nm(l.from)} s'ouvre`, "mail", 5));
-  [["12-25", "Noël", "star", 2, 45], ["02-14", "La Saint-Valentin", "heart", 1, 45]].forEach(([md, label, icon, tone, within]) => { const n = days(next(md)); if (n <= within) add(n, label, icon, tone); });
+  // Pas de Noël ici : vous ne le fêtez pas. Seule la Saint-Valentin reste.
+  [["02-14", "La Saint-Valentin", "heart", 1, 45]].forEach(([md, label, icon, tone, within]) => { const n = days(next(md)); if (n <= within) add(n, label, icon, tone); });
   return out.sort((p, q) => p.n - q.n).slice(0, 6);
 }
 function countdownCard() {
